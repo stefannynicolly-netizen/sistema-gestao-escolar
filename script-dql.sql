@@ -105,7 +105,8 @@ WHERE cpf = '666.666.666-66';
 -- -------------------------------------------------------------------------
 SELECT p.id_professor, p.nome AS professor, a.id_aluno, a.nome AS aluno_homonimo
 FROM professor p
-INNER JOIN aluno a ON a.nome LIKE CONCAT(p.nome, ' %');
+CROSS JOIN aluno a
+WHERE a.nome LIKE CONCAT(p.nome, ' %');
 -- Resultado encontrado:
 -- +--------------+----------------+----------+-------------------------+
 -- | id_professor | professor      | id_aluno | aluno_homonimo          |
