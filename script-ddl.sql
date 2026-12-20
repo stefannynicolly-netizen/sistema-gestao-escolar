@@ -145,3 +145,47 @@ CREATE TABLE avaliacao (
     REFERENCES matricula(id_matricula)
     ON DELETE CASCADE ON UPDATE CASCADE
 );
+
+
+-- =========================================================================
+-- ETAPA 1 — MANUTENÇÃO EVOLUTIVA (ALTER TABLE)
+--
+-- Depois de alguns meses com o sistema funcionando, a gestão percebeu que
+-- faltavam algumas informações no banco. Por isso eu fiz 3 alterações,
+-- sempre com DEFAULT ou NOT NULL para não estragar os dados que já existem.
+-- =========================================================================
+
+-- -------------------------------------------------------------------------
+-- 1.1 MATRICULA: nova coluna 'situacao'
+-- Motivo: o sistema já guardava nota e faltas, mas não dava para saber se
+-- o aluno ainda estava cursando, se foi aprovado, reprovado ou se cancelou
+-- a matrícula. A secretaria precisa disso para o histórico escolar e para
+-- não contar matrícula cancelada nos relatórios.
+-- O DEFAULT 'Cursando' mantém válidas as matrículas que já existiam e o
+-- CHECK garante que só entrem os valores previstos.
+-- -------------------------------------------------------------------------
+ALTER TABLE matricula
+  ADD COLUMN situacao VARCHAR(20) NOT NULL DEFAULT 'Cursando',
+  ADD CONSTRAINT ck_matricula_situacao
+    CHECK (situacao IN ('Cursando', 'Aprovado', 'Reprovado', 'Cancelada'));
+
+-- -------------------------------------------------------------------------
+-- 1.2 ALUNO: nova coluna 'ativo'
+-- Motivo: quando um aluno abandona o curso (evasão) não dá para apagar o
+-- cadastro, porque o histórico dele precisa continuar guardado. Então só
+-- marcamos que ele não está mais ativo.
+-- O DEFAULT TRUE deixa todos os alunos que já estavam cadastrados como ativos.
+-- -------------------------------------------------------------------------
+ALTER TABLE aluno
+  ADD COLUMN ativo BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- -------------------------------------------------------------------------
+-- 1.3 ALUNO: coluna 'email' passa de VARCHAR(100) para VARCHAR(150)
+-- Motivo: a instituição vai trocar para e-mails institucionais, no formato
+-- nome.sobrenome@aluno.dominio-da-escola, que podem ficar maiores que o
+-- limite antigo.
+-- Repeti o NOT NULL porque o MODIFY redefine a coluna inteira. A restrição
+-- UNIQUE continua valendo.
+-- -------------------------------------------------------------------------
+ALTER TABLE aluno
+  MODIFY COLUMN email VARCHAR(150) NOT NULL;

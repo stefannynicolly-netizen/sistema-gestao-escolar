@@ -172,3 +172,86 @@ UNION ALL SELECT 'turma', COUNT(*) FROM turma
 UNION ALL SELECT 'aluno', COUNT(*) FROM aluno
 UNION ALL SELECT 'matricula', COUNT(*) FROM matricula
 UNION ALL SELECT 'avaliacao', COUNT(*) FROM avaliacao;
+
+
+-- =========================================================================
+-- Cenário 8: O que aconteceu depois que o sistema entrou no ar
+--
+-- Em julho o sistema já estava em uso e a secretaria registrou três coisas
+-- que a auditoria ia apontar mais tarde:
+--   a) o aluno João Pedro Santos foi cadastrado duas vezes (com CPF e
+--      e-mail diferentes);
+--   b) a Ana Beatriz se matriculou em Gestão Empresarial e cancelou logo
+--      depois;
+--   c) alguém testou o módulo de notas, lançou uma avaliação com nota zero
+--      nessa matrícula cancelada e esqueceu de apagar.
+-- =========================================================================
+
+-- (a) cadastro duplicado do João Pedro
+INSERT INTO aluno (nome, cpf, data_nascimento, email) VALUES
+('João Pedro Santos', '333.333.333-34', '2003-07-10', 'joao.pedro.santos@email.com');
+
+-- (b) matrícula da Ana Beatriz que foi cancelada
+INSERT INTO matricula (data_matricula, id_aluno, id_turma, situacao) VALUES
+('2026-02-06', 4, 4, 'Cancelada');
+
+-- (c) avaliação de teste esquecida nessa matrícula
+INSERT INTO avaliacao (tipo, data_avaliacao, nota, id_matricula) VALUES
+('Prova', '2026-04-14', 0.00, 16);
+
+
+-- =========================================================================
+-- Cenário 9 — Auditoria e Atualização Cadastral/Operacional
+--
+-- A auditoria encontrou 8 registros que precisavam de ajuste. Eu descobri
+-- cada ID pelas consultas do script-dql.sql (seção "INVESTIGAÇÃO PARA
+-- SANEAMENTO (UPDATES)"), sem chutar nenhum número, e todos os UPDATEs
+-- usam a chave primária no WHERE.
+-- =========================================================================
+
+-- Fechamento do diário das turmas da Ana Paula Ribeiro (investigação 2A.1).
+-- As notas já estavam lançadas, mas a situação continuava 'Cursando'.
+-- Regra que usei: nota final >= 6,00 aprova e nota final < 6,00 reprova.
+UPDATE matricula SET situacao = 'Aprovado'  WHERE id_matricula = 2;   -- Carlos Eduardo, nota 9,00
+UPDATE matricula SET situacao = 'Aprovado'  WHERE id_matricula = 5;   -- João Pedro, nota 7,00
+UPDATE matricula SET situacao = 'Reprovado' WHERE id_matricula = 8;   -- Lucas Gabriel, nota 5,50
+UPDATE matricula SET situacao = 'Aprovado'  WHERE id_matricula = 12;  -- Rafael Henrique, nota 7,50
+
+-- Horário errado (investigação 2A.2): Redes de Computadores é um curso
+-- matutino, mas a turma estava marcada para as 13:30. Passei para a manhã.
+UPDATE turma SET horario = 'QUINTA 08:00 - 12:00' WHERE id_turma = 5;
+
+-- Evasão (investigação 2A.3): o Lucas Gabriel acumulou 12 faltas, então
+-- marquei o cadastro como inativo em vez de apagar.
+UPDATE aluno SET ativo = FALSE WHERE id_aluno = 5;
+
+-- E-mail institucional (investigação 2A.4): a Mariana Alves Rocha pediu
+-- para trocar o e-mail pelo novo padrão da escola.
+UPDATE aluno
+SET email = 'mariana.alves.rocha@aluno.instituicao-escolar.edu.br'
+WHERE id_aluno = 6;
+
+-- Nome incompleto (investigação 2A.5): a professora estava cadastrada só
+-- como "MARIA FERNANDA", igual a uma aluna. Completei o nome para evitar confusão.
+UPDATE professor SET nome = 'MARIA FERNANDA PEREIRA' WHERE id_professor = 2;
+
+
+-- =========================================================================
+-- Cenário 10 — Expurgo de Registros Inválidos
+--
+-- Aqui eu apago os 3 registros que a auditoria marcou como inválidos
+-- (seção "INVESTIGAÇÃO PARA EXPURGO (DELETES)" do script-dql.sql).
+-- A ordem importa: primeiro apago o que depende de outro registro (a
+-- tabela filha) e só depois o registro principal (a tabela pai).
+-- =========================================================================
+
+-- 1º) Avaliação de teste esquecida na matrícula cancelada (tabela filha)
+DELETE FROM avaliacao WHERE id_avaliacao = 31;
+
+-- 2º) Matrícula cancelada da Ana Beatriz em Gestão Empresarial
+-- (só pode ser apagada depois que a avaliação dela já saiu)
+DELETE FROM matricula WHERE id_matricula = 16;
+
+-- 3º) Cadastro duplicado do João Pedro Santos (CPF 333.333.333-34).
+-- Esse não tem matrícula nenhuma, então pode ser apagado direto.
+DELETE FROM aluno WHERE id_aluno = 9;
