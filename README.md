@@ -43,6 +43,14 @@ Modelagem e implementação de um banco de dados relacional para o gerenciamento
 - **Database:** MySQL 8.0
 - **SGBD GUI:** MySQL Workbench
 
+### Diagrama Entidade e Relacionamento (DER)
+
+<img width="1415" height="810" alt="DER" src="https://github.com/user-attachments/assets/eba8e124-7c4f-40bf-8bfc-40599c8d190e" />
+
+
+
+
+
 ### Diagrama Relacional (EER)
 
 Representação visual do diagrama relacional do sistema, com as 8 tabelas, já com as colunas incluídas na manutenção evolutiva (`matricula.situacao` e `aluno.ativo`):
