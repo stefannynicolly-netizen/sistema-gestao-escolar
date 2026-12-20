@@ -161,18 +161,6 @@ SET faltas = CASE id_matricula
 END
 WHERE id_matricula > 0;
 
--- =========================================================================
--- CONFERÊNCIA (opcional): contagem de registros por tabela (todas >= 5)
--- =========================================================================
-SELECT 'curso' AS tabela, COUNT(*) AS total FROM curso
-UNION ALL SELECT 'disciplina', COUNT(*) FROM disciplina
-UNION ALL SELECT 'sala', COUNT(*) FROM sala
-UNION ALL SELECT 'professor', COUNT(*) FROM professor
-UNION ALL SELECT 'turma', COUNT(*) FROM turma
-UNION ALL SELECT 'aluno', COUNT(*) FROM aluno
-UNION ALL SELECT 'matricula', COUNT(*) FROM matricula
-UNION ALL SELECT 'avaliacao', COUNT(*) FROM avaliacao;
-
 
 -- =========================================================================
 -- Cenário 8: O que aconteceu depois que o sistema entrou no ar
