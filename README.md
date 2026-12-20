@@ -47,7 +47,8 @@ Modelagem e implementação de um banco de dados relacional para o gerenciamento
 
 Representação visual do diagrama relacional do sistema, com as 8 tabelas, já com as colunas incluídas na manutenção evolutiva (`matricula.situacao` e `aluno.ativo`):
 
-**(APAGUE ESTA LINHA E ARRASTE AQUI A IMAGEM DO DIAGRAMA RELACIONAL)**
+<img width="874" height="509" alt="DIAGRAMA" src="https://github.com/user-attachments/assets/b7560101-fdbd-417e-aa24-c816b9ba21bd" />
+
 
 ### Estrutura das Tabelas
 
